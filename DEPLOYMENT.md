@@ -65,8 +65,8 @@ pnpm run generate:types  # Generate TypeScript types after schema changes
 
 ### Branch Strategy
 ```
-main           ← Production (deployed to production)
-  └── develop  ← Staging (deployed to staging)
+production     ← Production (deployed to production)
+  └── staging  ← Staging (deployed to staging)
       └── feature/*  ← New features
 ```
 
@@ -92,21 +92,21 @@ main           ← Production (deployed to production)
    git push origin feature/add-products-collection
    ```
 
-4. **Merge to develop (staging):**
+4. **Merge to staging:**
    ```bash
-   git checkout develop
+   git checkout staging
    git merge feature/add-products-collection
-   git push origin develop
+   git push origin staging
    ```
    - Staging server automatically deploys
    - Payload auto-creates tables in staging database
    - Test in staging admin panel
 
-5. **Merge to main (production):**
+5. **Merge to production:**
    ```bash
-   git checkout main
-   git merge develop
-   git push origin main
+   git checkout production
+   git merge staging
+   git push origin production
    ```
    - Production server automatically deploys
    - Payload auto-creates tables in production database
@@ -156,8 +156,8 @@ DATABASE_URL=postgresql://user:password@prod-host:5432/blocks_production
 2. Connect to GitHub repository
 3. Set environment variables in project settings
 4. Configure branch deployment:
-   - `develop` → staging project
-   - `main` → production project
+   - `staging` → staging project
+   - `production` → production project
 
 ### Railway
 1. Create two projects: staging and production
