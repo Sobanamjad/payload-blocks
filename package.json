@@ -6,13 +6,18 @@
   "type": "module",
   "scripts": {
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
+    "build:staging": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" NODE_ENV=staging next build",
+    "build:production": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" NODE_ENV=production next build",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
+    "dev:staging": "cross-env NODE_OPTIONS=--no-deprecation NODE_ENV=staging next dev",
     "devsafe": "rm -rf .next && cross-env NODE_OPTIONS=--no-deprecation next dev",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation next lint",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
+    "start:staging": "cross-env NODE_OPTIONS=--no-deprecation NODE_ENV=staging next start",
+    "start:production": "cross-env NODE_OPTIONS=--no-deprecation NODE_ENV=production next start",
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
