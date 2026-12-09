@@ -10,6 +10,7 @@
     "build:production": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" NODE_ENV=production next build",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "dev:staging": "cross-env NODE_OPTIONS=--no-deprecation NODE_ENV=staging next dev",
+    "dev:production": "cross-env NODE_OPTIONS=--no-deprecation NODE_ENV=production next dev",
     "devsafe": "rm -rf .next && cross-env NODE_OPTIONS=--no-deprecation next dev",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
