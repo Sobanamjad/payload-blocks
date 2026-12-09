@@ -40,7 +40,18 @@ This project supports multiple environments: Development, Staging, and Productio
 ```bash
 pnpm run dev              # Start development server
 pnpm run dev:staging     # Start staging server locally
+pnpm run dev:production  # Start production server locally
 ```
+
+### Cache Management
+```bash
+pnpm run clean           # Clear .next cache
+pnpm run clean:dev       # Clear cache and start dev
+pnpm run clean:staging   # Clear cache and start staging
+pnpm run clean:production # Clear cache and start production
+```
+
+**Important:** Always clear cache when switching between branches to prevent build errors.
 
 ### Build
 ```bash
