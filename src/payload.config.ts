@@ -10,6 +10,7 @@ import { Media } from './collections/Media'
 import  Pages  from './collections/Pages'
 import { Products } from './collections/Products'
 import { Categories } from './collections/Categories'
+import { Tags } from './collections/Tags'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -27,6 +28,7 @@ export default buildConfig({
     Pages,
     Products,
     Categories,
+    Tags,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
