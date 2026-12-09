@@ -1132,6 +1132,48 @@ For deeper exploration of specific topics, refer to the context files located in
     - Performance best practices
     - Styling components
 
+## Environment Management
+
+This project has automatic environment switching configured for seamless development across branches.
+
+### Automatic Branch Switching
+
+When switching between `production`, `staging`, or other branches, the following happens automatically:
+1. `.next` cache is cleared to prevent build conflicts
+2. `.env` file is switched based on the branch name:
+   - `production` branch → `.env.production`
+   - `staging` branch → `.env.staging`
+   - Other branches → `.env.example` (development)
+
+This is handled by the `.git/hooks/post-checkout` hook.
+
+### Manual Environment Switching
+
+To manually switch environments without switching branches:
+
+```bash
+pnpm run env:production  # Switch to production .env
+pnpm run env:staging     # Switch to staging .env
+pnpm run env:development # Switch to development .env
+```
+
+### Development Scripts
+
+All dev scripts automatically clear cache and switch environment:
+
+```bash
+pnpm run dev:production  # Clear cache, switch to production env, start dev server
+pnpm run dev:staging     # Clear cache, switch to staging env, start dev server
+pnpm run dev             # Clear cache, switch to development env, start dev server
+```
+
+### Environment Files
+
+- `.env.example` - Development environment template
+- `.env.staging` - Staging environment configuration
+- `.env.production` - Production environment configuration
+- `.env` - Active environment (auto-switched by scripts/hooks)
+
 ## Resources
 
 - Docs: https://payloadcms.com/docs

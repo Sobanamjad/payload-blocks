@@ -51,7 +51,7 @@ pnpm run clean:staging   # Clear cache and start staging
 pnpm run clean:production # Clear cache and start production
 ```
 
-**Important:** Always clear cache when switching between branches to avoid build errors.
+**Important:** Always clear cache when switching between branches to prevent build errors.
 
 ### Build
 ```bash
