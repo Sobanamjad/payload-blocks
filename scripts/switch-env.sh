@@ -8,27 +8,27 @@ ENV=${1:-development}
 echo "📝 Switching to $ENV environment..."
 
 if [ "$ENV" = "production" ]; then
-  if [ -f ".env.production" ]; then
-    cp .env.production .env
-    echo "✅ Switched to .env.production"
+  if [ -f "envs/production.env" ]; then
+    cp envs/production.env .env
+    echo "✅ Switched to envs/production.env (port 3001)"
   else
-    echo "❌ .env.production not found!"
+    echo "❌ envs/production.env not found!"
     exit 1
   fi
 elif [ "$ENV" = "staging" ]; then
-  if [ -f ".env.staging" ]; then
-    cp .env.staging .env
-    echo "✅ Switched to .env.staging"
+  if [ -f "envs/staging.env" ]; then
+    cp envs/staging.env .env
+    echo "✅ Switched to envs/staging.env (port 3000)"
   else
-    echo "❌ .env.staging not found!"
+    echo "❌ envs/staging.env not found!"
     exit 1
   fi
 elif [ "$ENV" = "development" ]; then
-  if [ -f ".env.example" ]; then
-    cp .env.example .env
-    echo "✅ Switched to .env.example (development)"
+  if [ -f "envs/development.env" ]; then
+    cp envs/development.env .env
+    echo "✅ Switched to envs/development.env"
   else
-    echo "❌ .env.example not found!"
+    echo "❌ envs/development.env not found!"
     exit 1
   fi
 else
