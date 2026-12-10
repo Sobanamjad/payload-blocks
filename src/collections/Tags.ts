@@ -1,12 +1,17 @@
 import type { CollectionConfig } from 'payload'
+import { syncIdField } from '../fields/syncId'
 
 export const Tags: CollectionConfig = {
   slug: 'tags',
+  custom: {
+    sync: true,
+  },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'createdAt'],
   },
   fields: [
+    syncIdField,
     {
       name: 'name',
       type: 'text',

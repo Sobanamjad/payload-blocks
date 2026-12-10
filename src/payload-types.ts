@@ -326,6 +326,10 @@ export interface Category {
  */
 export interface Tag {
   id: number;
+  /**
+   * Stable ID used to match this record across environments. Managed by the sync scripts.
+   */
+  syncId?: string | null;
   name: string;
   slug: string;
   /**
@@ -589,6 +593,7 @@ export interface CategoriesSelect<T extends boolean = true> {
  * via the `definition` "tags_select".
  */
 export interface TagsSelect<T extends boolean = true> {
+  syncId?: T;
   name?: T;
   slug?: T;
   color?: T;

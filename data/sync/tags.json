@@ -1,0 +1,29 @@
+[
+  {
+    "syncId": "188c105a-e941-4794-9b32-90d8f42c579e",
+    "data": {
+      "syncId": "188c105a-e941-4794-9b32-90d8f42c579e",
+      "name": "New Arrival",
+      "slug": "new-arrival",
+      "color": "#10B981"
+    }
+  },
+  {
+    "syncId": "39224bc6-430f-4b44-95c9-25ce61bb3a04",
+    "data": {
+      "syncId": "39224bc6-430f-4b44-95c9-25ce61bb3a04",
+      "name": "Winter Sale",
+      "slug": "winter-sale",
+      "color": "#3B82F6"
+    }
+  },
+  {
+    "syncId": "cee41373-f2d6-4b67-ba72-efd5d2bcbd48",
+    "data": {
+      "syncId": "cee41373-f2d6-4b67-ba72-efd5d2bcbd48",
+      "name": "Limited Edition",
+      "slug": "limited-edition",
+      "color": "#F59E0B"
+    }
+  }
+]
