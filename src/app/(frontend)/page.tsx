@@ -6,6 +6,7 @@ import type { Page } from '@/payload-types'
 import config from '@/payload.config'
 import './styles.css'
 import HeroBlock from './components/HeroBlock'
+import TestimonialBlock from './components/TestimonialBlock'
 
 type LayoutBlock = NonNullable<Page['layout']>[number]
 
@@ -28,6 +29,8 @@ export default async function HomePage() {
     switch (block.blockType) {
       case 'hero':
         return <HeroBlock block={block} key={block.id} />
+      case 'testimonial':
+        return <TestimonialBlock block={block} key={block.id} />
       default:
         return null
     }

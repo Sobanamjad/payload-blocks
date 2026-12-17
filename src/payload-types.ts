@@ -73,6 +73,7 @@ export interface Config {
     products: Product;
     categories: Category;
     tags: Tag;
+    brands: Brand;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +87,7 @@ export interface Config {
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
+    brands: BrandsSelect<false> | BrandsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -292,6 +294,27 @@ export interface Page {
             blockName?: string | null;
             blockType: 'contact-form';
           }
+        | {
+            /**
+             * The testimonial text
+             */
+            quote: string;
+            author: {
+              name: string;
+              /**
+               * Job title or position
+               */
+              role?: string | null;
+              avatar?: (number | null) | Media;
+            };
+            /**
+             * Rating from 1 to 5 stars
+             */
+            rating?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonial';
+          }
       )[]
     | null;
   updatedAt: string;
@@ -305,6 +328,33 @@ export interface Product {
   id: number;
   title: string;
   price: number;
+  /**
+   * Select a brand for this product
+   */
+  brand?: (number | null) | Brand;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brands".
+ */
+export interface Brand {
+  id: number;
+  name: string;
+  slug: string;
+  /**
+   * Brand logo image
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Short description of the brand
+   */
+  description?: string | null;
+  /**
+   * Brand website URL
+   */
+  website?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -386,6 +436,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tags';
         value: number | Tag;
+      } | null)
+    | ({
+        relationTo: 'brands';
+        value: number | Brand;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -563,6 +617,21 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        testimonial?:
+          | T
+          | {
+              quote?: T;
+              author?:
+                | T
+                | {
+                    name?: T;
+                    role?: T;
+                    avatar?: T;
+                  };
+              rating?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;
@@ -574,6 +643,7 @@ export interface PagesSelect<T extends boolean = true> {
 export interface ProductsSelect<T extends boolean = true> {
   title?: T;
   price?: T;
+  brand?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -597,6 +667,19 @@ export interface TagsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   color?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brands_select".
+ */
+export interface BrandsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  logo?: T;
+  description?: T;
+  website?: T;
   updatedAt?: T;
   createdAt?: T;
 }

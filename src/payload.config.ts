@@ -11,6 +11,7 @@ import  Pages  from './collections/Pages'
 import { Products } from './collections/Products'
 import { Categories } from './collections/Categories'
 import { Tags } from './collections/Tags'
+import { Brands } from './collections/Brands'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -21,6 +22,9 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    components: {
+      beforeDashboard: ['/components/SyncDataButton'],
+    },
   },
   collections: [
     Users,
@@ -29,6 +33,7 @@ export default buildConfig({
     Products,
     Categories,
     Tags,
+    Brands,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

@@ -18,6 +18,14 @@ export const Products: CollectionConfig = {
       required: true,
       min: 0,
     },
+    {
+      name: 'brand',
+      type: 'relationship',
+      relationTo: 'brands',
+      admin: {
+        description: 'Select a brand for this product',
+      },
+    },
   ],
   timestamps: true,
 }
