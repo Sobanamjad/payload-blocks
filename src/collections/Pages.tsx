@@ -1,7 +1,5 @@
 // src/collection/Pages.tsx
 import { CollectionConfig } from 'payload'
-import { BlocksFeature, FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
-import { ContentWithMedia } from '../blocks/ContentWithMedia'
 import { Testimonial } from '../blocks/Testimonial'
 
 const Pages: CollectionConfig = {

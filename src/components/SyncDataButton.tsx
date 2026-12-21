@@ -42,7 +42,7 @@ export default function SyncDataButton() {
       } else {
         setMessage(`❌ ${data.error}`)
       }
-    } catch (error) {
+    } catch (_error) {
       setMessage('❌ Failed to sync data')
     } finally {
       setIsSyncing(false)

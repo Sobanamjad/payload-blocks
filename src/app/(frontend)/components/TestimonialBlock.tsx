@@ -18,7 +18,7 @@ export default function TestimonialBlock({ block }: { block: TestimonialBlockTyp
   return (
     <div className="bg-gray-50 p-8 rounded-lg my-8">
       <div className="max-w-2xl mx-auto text-center">
-        <div className="text-4xl text-gray-300 mb-4">"</div>
+        <div className="text-4xl text-gray-300 mb-4">&ldquo;</div>
         <p className="text-xl text-gray-700 italic mb-6">{block.quote}</p>
         <div className="flex items-center justify-center gap-4">
           {avatar?.url && (

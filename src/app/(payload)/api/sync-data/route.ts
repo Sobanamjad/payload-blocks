@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Payload } from 'payload'
 
 // Production database URL
 const PRODUCTION_DB_URL = 'postgresql://macpro:password123@127.0.0.1:5432/blocks_production'
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
     // Get data from current database (staging)
     const payload = await getPayload({ config })
     const currentData = await payload.find({
-      collection: collection as any,
+      collection: collection as keyof Payload['collections'],
       limit: 1000,
       depth: 0,
     })
@@ -41,19 +42,19 @@ export async function POST(req: NextRequest) {
       // Sync each record to production
       for (const doc of currentData.docs) {
         try {
-          const docData = doc as any
+          const docData = doc as Record<string, unknown>
 
           // Check if record already exists in production by slug (if available)
           const existing = await productionPayload.find({
-            collection: collection as any,
-            where: docData.slug ? { slug: { equals: docData.slug } } : undefined,
+            collection: collection as keyof Payload['collections'],
+            where: docData.slug ? { slug: { equals: docData.slug as string } } : undefined,
             limit: 1,
           })
 
           if (existing.docs && existing.docs.length > 0) {
             // Update existing record
             await productionPayload.update({
-              collection: collection as any,
+              collection: collection as keyof Payload['collections'],
               id: existing.docs[0].id,
               data: {
                 ...docData,
@@ -65,7 +66,7 @@ export async function POST(req: NextRequest) {
           } else {
             // Create new record
             await productionPayload.create({
-              collection: collection as any,
+              collection: collection as keyof Payload['collections'],
               data: {
                 ...docData,
                 id: undefined, // Let production assign new ID
@@ -76,7 +77,7 @@ export async function POST(req: NextRequest) {
         } catch (error) {
           skippedCount++
           errors.push(
-            `Failed to sync record ${(doc as any).id || (doc as any).slug}: ${error instanceof Error ? error.message : 'Unknown error'}`
+            `Failed to sync record ${(doc as Record<string, unknown>).id || (doc as Record<string, unknown>).slug}: ${error instanceof Error ? error.message : 'Unknown error'}`
           )
         }
       }
