@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 
+// Production database URL
+const PRODUCTION_DB_URL = 'postgresql://macpro:password123@127.0.0.1:5432/blocks_production'
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
@@ -11,31 +14,83 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Collection is required' }, { status: 400 })
     }
 
+    // Get data from current database (staging)
     const payload = await getPayload({ config })
-
-    // Get data from current database (staging/local)
     const currentData = await payload.find({
       collection: collection as any,
       limit: 1000,
+      depth: 0,
     })
 
     if (!currentData.docs || currentData.docs.length === 0) {
       return NextResponse.json({ message: 'No data found to sync' }, { status: 200 })
     }
 
-    // Here you would implement the actual sync logic to production database
-    // For now, this is a placeholder that shows what would happen
-    // In production, you would need to:
-    // 1. Connect to production database
-    // 2. Insert/update records there
-    // 3. Handle conflicts and duplicates
+    // Temporarily override DATABASE_URL for production sync
+    const originalDbUrl = process.env.DATABASE_URL
+    process.env.DATABASE_URL = PRODUCTION_DB_URL
 
-    const syncCount = currentData.docs.length
+    let syncedCount = 0
+    let skippedCount = 0
+    const errors: string[] = []
+
+    try {
+      // Create production payload instance
+      const productionPayload = await getPayload({ config })
+
+      // Sync each record to production
+      for (const doc of currentData.docs) {
+        try {
+          const docData = doc as any
+
+          // Check if record already exists in production by slug (if available)
+          const existing = await productionPayload.find({
+            collection: collection as any,
+            where: docData.slug ? { slug: { equals: docData.slug } } : undefined,
+            limit: 1,
+          })
+
+          if (existing.docs && existing.docs.length > 0) {
+            // Update existing record
+            await productionPayload.update({
+              collection: collection as any,
+              id: existing.docs[0].id,
+              data: {
+                ...docData,
+                id: undefined, // Don't update ID
+                createdAt: undefined, // Preserve original creation time
+              },
+            })
+            syncedCount++
+          } else {
+            // Create new record
+            await productionPayload.create({
+              collection: collection as any,
+              data: {
+                ...docData,
+                id: undefined, // Let production assign new ID
+              },
+            })
+            syncedCount++
+          }
+        } catch (error) {
+          skippedCount++
+          errors.push(
+            `Failed to sync record ${(doc as any).id || (doc as any).slug}: ${error instanceof Error ? error.message : 'Unknown error'}`
+          )
+        }
+      }
+    } finally {
+      // Restore original DATABASE_URL
+      process.env.DATABASE_URL = originalDbUrl
+    }
 
     return NextResponse.json({
       success: true,
-      message: `Successfully synced ${syncCount} records from ${collection}`,
-      synced: syncCount,
+      message: `Synced ${syncedCount} records from ${collection} to production`,
+      synced: syncedCount,
+      skipped: skippedCount,
+      errors: errors.length > 0 ? errors : undefined,
       collection,
     })
   } catch (error) {
