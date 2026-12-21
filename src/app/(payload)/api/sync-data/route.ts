@@ -4,7 +4,7 @@ import type { SanitizedConfig } from 'payload'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import config from '@/payload.config'
 
-const ALLOWED = ['brands', 'categories', 'tags'] as const
+const ALLOWED = ['brands', 'categories', 'tags', 'products'] as const
 
 export async function POST(req: NextRequest) {
   try {
@@ -41,11 +41,29 @@ export async function POST(req: NextRequest) {
     for (const doc of docs) {
       const { id, createdAt, updatedAt, logo, ...data } = doc as any
       try {
-        if (!data.slug) throw new Error('slug missing')
+        // products mein slug nahi, is liye title se match
+        const field = collection === 'products' ? 'title' : 'slug'
+        if (!data[field]) throw new Error(`${field} missing`)
+
+        // brand ki production wali ID lagayein
+        if (collection === 'products' && data.brand) {
+          const brand = (await staging.findByID({
+            collection: 'brands',
+            id: data.brand,
+            depth: 0,
+          })) as any
+          const match = await production.find({
+            collection: 'brands',
+            where: { slug: { equals: brand.slug } },
+            limit: 1,
+          })
+          if (!match.docs[0]) throw new Error('pehle Brands sync karein')
+          data.brand = match.docs[0].id
+        }
 
         const existing = await production.find({
           collection,
-          where: { slug: { equals: data.slug } },
+          where: { [field]: { equals: data[field] } },
           limit: 1,
         })
 
@@ -57,7 +75,7 @@ export async function POST(req: NextRequest) {
         synced++
       } catch (error) {
         errors.push(
-          `${data.slug || id}: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          `${data.title || data.slug || id}: ${error instanceof Error ? error.message : 'Unknown error'}`,
         )
       }
     }
