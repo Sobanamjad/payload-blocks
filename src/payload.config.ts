@@ -23,7 +23,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     components: {
-      beforeDashboard: [],
+      beforeDashboard: ['/components/SyncDataButton'],
     },
   },
   collections: [
