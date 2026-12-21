@@ -3,8 +3,8 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import type { Payload } from 'payload'
 
-// Production database URL
-const PRODUCTION_DB_URL = 'postgresql://macpro:password123@127.0.0.1:5432/blocks_production'
+// Production database URL (Neon)
+const PRODUCTION_DB_URL = 'postgresql://neondb_owner:npg_BC8w1XsIavhL@ep-delicate-queen-bndqud7r-pooler.c-10.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require'
 
 export async function POST(req: NextRequest) {
   try {
