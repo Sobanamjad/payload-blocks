@@ -36,13 +36,16 @@ export async function POST(req: NextRequest) {
     const errors: string[] = []
 
     try {
-      // Create production payload instance
+      // Destroy current payload instance to force reconnection
+      await payload.destroy()
+
+      // Create production payload instance with new DATABASE_URL
       const productionPayload = await getPayload({ config })
 
       // Sync each record to production
       for (const doc of currentData.docs) {
         try {
-          const docData = doc as Record<string, unknown>
+          const docData = doc as unknown as Record<string, unknown>
 
           // Check if record already exists in production by slug (if available)
           const existing = await productionPayload.find({
@@ -77,10 +80,13 @@ export async function POST(req: NextRequest) {
         } catch (error) {
           skippedCount++
           errors.push(
-            `Failed to sync record ${(doc as Record<string, unknown>).id || (doc as Record<string, unknown>).slug}: ${error instanceof Error ? error.message : 'Unknown error'}`
+            `Failed to sync record ${(doc as unknown as Record<string, unknown>).id || (doc as unknown as Record<string, unknown>).slug}: ${error instanceof Error ? error.message : 'Unknown error'}`
           )
         }
       }
+
+      // Destroy production payload instance
+      await productionPayload.destroy()
     } finally {
       // Restore original DATABASE_URL
       process.env.DATABASE_URL = originalDbUrl
