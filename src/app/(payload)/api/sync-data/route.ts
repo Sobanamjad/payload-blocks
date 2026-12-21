@@ -23,6 +23,8 @@ export async function POST(req: NextRequest) {
       depth: 0,
     })
 
+    console.log(`[Sync Debug] Found ${currentData.docs?.length || 0} records in ${collection}`)
+
     if (!currentData.docs || currentData.docs.length === 0) {
       return NextResponse.json({ message: 'No data found to sync' }, { status: 200 })
     }
@@ -36,13 +38,18 @@ export async function POST(req: NextRequest) {
     const errors: string[] = []
 
     try {
-      // Create production payload instance
+      console.log('[Sync Debug] Connecting to production database...')
+
+      // Create production payload instance with new DATABASE_URL
       const productionPayload = await getPayload({ config })
+
+      console.log('[Sync Debug] Production payload connected')
 
       // Sync each record to production
       for (const doc of currentData.docs) {
         try {
-          const docData = doc as Record<string, unknown>
+          const docData = doc as unknown as Record<string, unknown>
+          console.log(`[Sync Debug] Syncing record: ${(doc as unknown as Record<string, unknown>).slug || (doc as unknown as Record<string, unknown>).id}`)
 
           // Check if record already exists in production by slug (if available)
           const existing = await productionPayload.find({
@@ -63,6 +70,7 @@ export async function POST(req: NextRequest) {
               },
             })
             syncedCount++
+            console.log(`[Sync Debug] Updated record ${(doc as unknown as Record<string, unknown>).slug}`)
           } else {
             // Create new record
             await productionPayload.create({
@@ -73,14 +81,17 @@ export async function POST(req: NextRequest) {
               },
             })
             syncedCount++
+            console.log(`[Sync Debug] Created record ${(doc as unknown as Record<string, unknown>).slug}`)
           }
         } catch (error) {
           skippedCount++
-          errors.push(
-            `Failed to sync record ${(doc as Record<string, unknown>).id || (doc as Record<string, unknown>).slug}: ${error instanceof Error ? error.message : 'Unknown error'}`
-          )
+          const errorMsg = `Failed to sync record ${(doc as unknown as Record<string, unknown>).id || (doc as unknown as Record<string, unknown>).slug}: ${error instanceof Error ? error.message : 'Unknown error'}`
+          console.error(`[Sync Debug] ${errorMsg}`)
+          errors.push(errorMsg)
         }
       }
+
+      console.log(`[Sync Debug] Sync complete: ${syncedCount} synced, ${skippedCount} skipped`)
     } finally {
       // Restore original DATABASE_URL
       process.env.DATABASE_URL = originalDbUrl
