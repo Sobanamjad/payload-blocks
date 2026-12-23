@@ -4,8 +4,6 @@ import type { SanitizedConfig } from 'payload'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import config from '@/payload.config'
 
-const ALLOWED = ['brands', 'categories', 'tags', 'products'] as const
-
 export async function POST(req: NextRequest) {
   try {
     const staging = await getPayload({ config })
@@ -15,9 +13,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    const { collection } = await req.json()
-    if (!ALLOWED.includes(collection)) {
-      return NextResponse.json({ error: 'Collection not allowed' }, { status: 400 })
+    const { collection, selectedIds } = await req.json()
+
+    if (!collection) {
+      return NextResponse.json({ error: 'Collection is required' }, { status: 400 })
     }
 
     const url = process.env.PRODUCTION_DATABASE_URL
@@ -34,7 +33,23 @@ export async function POST(req: NextRequest) {
       } as SanitizedConfig,
     })
 
-    const { docs } = await staging.find({ collection, limit: 1000, depth: 0 })
+    // Fetch all records if no specific IDs provided, or fetch specific ones
+    let docs
+    if (selectedIds && selectedIds.length > 0) {
+      docs = []
+      for (const id of selectedIds) {
+        const doc = await staging.findByID({
+          collection,
+          id: id as string,
+          depth: 0,
+        })
+        if (doc) docs.push(doc)
+      }
+    } else {
+      const result = await staging.find({ collection, limit: 1000, depth: 0 })
+      docs = result.docs
+    }
+
     let synced = 0
     const errors: string[] = []
 
